@@ -1,11 +1,10 @@
-
 import random
 
-farben = ["Herz", "Karo", "Pik", "Kreuz"]
-werte = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "Bube", "Dame", "König", "Ass"]
+#farben = ["Herz", "Karo", "Pik", "Kreuz"]
+#werte = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "Bube", "Dame", "König", "Ass"]
 
-
-def zahlen_liste(karten):
+# um die Kartenwerte zu ermitteln
+def zahlen_liste(karten: list[int]) -> list[int]:
     zahlen = []
 
     for karte in karten:
@@ -15,7 +14,7 @@ def zahlen_liste(karten):
     return zahlen
 
 
-def pair(karten):
+def pair(karten: list[int]) -> bool:
     zahlen = zahlen_liste(karten)
 
     for zahl in zahlen:
@@ -24,7 +23,7 @@ def pair(karten):
     return False
 
 
-def three_of_a_kind(karten):
+def three_of_a_kind(karten: list[int]) -> bool:
     zahlen = zahlen_liste(karten)
 
     for zahl in zahlen:
@@ -33,7 +32,7 @@ def three_of_a_kind(karten):
     return False
 
 
-def four_of_a_kind(karten):
+def four_of_a_kind(karten: list[int]) -> bool:
     zahlen = zahlen_liste(karten)
 
     for zahl in zahlen:
@@ -42,7 +41,7 @@ def four_of_a_kind(karten):
     return False
 
 
-def two_pairs(karten):
+def two_pairs(karten: list[int]) -> bool:
     zahlen = zahlen_liste(karten)
 
     anzahl = 0
@@ -57,13 +56,13 @@ def two_pairs(karten):
     return False
 
 
-def full_house(karten):
+def full_house(karten: list[int]) -> bool:
     if pair(karten) and three_of_a_kind(karten):
         return True
     return False
 
 
-def flush(karten):
+def flush(karten: list[int]) -> bool:
     farbe = karten[0] % 4
 
     for karte in karten:
@@ -72,7 +71,7 @@ def flush(karten):
     return True
 
 
-def straight(karten):
+def straight(karten: list[int]) -> bool:
     zahlen = zahlen_liste(karten)
 
     sortiert = sorted(set(zahlen))
@@ -89,7 +88,7 @@ def straight(karten):
     return False
 
 
-def royal_flush(karten):
+def royal_flush(karten: list[int]) -> bool:
     zahlen = zahlen_liste(karten)
 
     if flush(karten) and sorted(zahlen) == [8, 9, 10, 11, 12]:
@@ -97,13 +96,13 @@ def royal_flush(karten):
     return False
 
 
-def straight_flush(karten):
+def straight_flush(karten: list[int]) -> bool:
     if flush(karten) and straight(karten):
         return True
     return False
 
 
-def kombination(karten):
+def kombination(karten: list[int]) -> str:
     if royal_flush(karten):
         return "Royal Flush"
 
@@ -135,34 +134,51 @@ def kombination(karten):
         return "keine Kombination"
 
 
-ergebnisse = {
-    "Royal Flush": 0,
-    "Straight Flush": 0,
-    "Four of a Kind": 0,
-    "Full House": 0,
-    "Flush": 0,
-    "Straight": 0,
-    "Three of a Kind": 0,
-    "Two Pairs": 0,
-    "Pair": 0,
-    "keine Kombination": 0
-}
+def main() -> None:
+    deckgroesse = 52
+    handgroesse = 5
+
+    try:
+        anzahl_spiele = int(input("Wie viele Spiele möchtest du simulieren? "))
+    except ValueError:
+        print("Bitte eine ganze Zahl eingeben.")
+        return
+
+    if anzahl_spiele <= 0:
+        print("Bitte eine Zahl größer als 0 eingeben.")
+        return
+
+    wort = ("Spiele", "Spiel")[anzahl_spiele == 1]
+    print(f"\nErgebnisse für {anzahl_spiele} {wort}:")
+
+    ergebnisse = {
+        "Royal Flush": 0,
+        "Straight Flush": 0,
+        "Four of a Kind": 0,
+        "Full House": 0,
+        "Flush": 0,
+        "Straight": 0,
+        "Three of a Kind": 0,
+        "Two Pairs": 0,
+        "Pair": 0,
+        "keine Kombination": 0
+    }
+
+    for spiel in range(anzahl_spiele):
+        karten = random.sample(range(deckgroesse), handgroesse)
+
+        ergebnis = kombination(karten)
+
+        ergebnisse[ergebnis] += 1
+
+    for name in ergebnisse:
+        anzahl = ergebnisse[name]
+        prozent = anzahl / anzahl_spiele * 100
+
+        print(f"{name}: {anzahl} Mal")
+        print(f"Prozent: {prozent:.2f} %")
+        print()
 
 
-for spiel in range(100000):
-    karten = random.sample(range(52), 5)
-
-    ergebnis = kombination(karten)
-
-    ergebnisse[ergebnis] += 1
-
-
-for name in ergebnisse:
-    anzahl = ergebnisse[name]
-    prozent = anzahl / 100000 * 100
-
-    print(name, ":", anzahl, "Mal")
-    print("Prozent:", round(prozent, 4), "%")
-    print()
-
-print("Gesamtanzahl:", sum(ergebnisse.values()))
+if __name__ == "__main__":
+    main()
